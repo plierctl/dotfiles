@@ -1,0 +1,19 @@
+# Local-only settings, screenshots and generated files
+*.bak
+*.swp
+*~
+__pycache__/
+*.pyc
+.env
+.env.*
+*.key
+*.pem
+*.local
+/config/hypr/wallpaper_effects/
+/config/hypr/weather-location
+**/.wallpaper_current
+**/.current_wallpaper
+**/.weather_cache
+/cache/
+/private/
+/backups/
