@@ -61,6 +61,21 @@ for item in Main.qml metadata.desktop theme.conf Backgrounds/Mountain.jpg Compon
     [[ -s $tmp/theme/$item ]] || die "Incomplete theme, missing $item"
 done
 [[ -z $(find "$tmp/theme" -type l -print -quit) ]] || die 'Unexpected theme symlink.'
+# SDDM creates a QQuickView per display and resizes its root item. Remove the
+# pinned theme's fixed dimensions and broken Screen.ScreenWidth fallback.
+cp "$tmp/theme/Main.qml" "$tmp/upstream.qml"
+python3 - "$tmp/theme/Main.qml" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+qml = path.read_text(encoding="utf-8")
+fixed = """    height: config.ScreenHeight || Screen.height
+    width: config.ScreenWidth || Screen.ScreenWidth"""
+if qml.count(fixed) != 1:
+    sys.exit("Unrecognized Sugar Candy layout. Keeping the current greeter.")
+path.write_text(qml.replace(fixed, "    // Modified by dotfiles to follow SDDM's per-screen view."), encoding="utf-8")
+PY
 printf '%s\n' "$pin" > "$tmp/theme/.dotfiles-revision"
 install -m644 sddm/theme.conf.user "$tmp/theme/theme.conf.user"
 chmod -R u=rwX,go=rX "$tmp/theme"
@@ -69,6 +84,9 @@ if [[ -e $target || -L $target ]]; then
     cmp -s "$target/.dotfiles-revision" "$tmp/theme/.dotfiles-revision" ||
         die "Keeping existing $target. Move it aside to install this revision."
     [[ ! -L $target/theme.conf.user ]] || die 'Unexpected theme settings symlink.'
+    [[ -f $target/Main.qml && ! -L $target/Main.qml ]] || die 'Unexpected theme layout path.'
+    cmp -s "$target/Main.qml" "$tmp/upstream.qml" || cmp -s "$target/Main.qml" "$tmp/theme/Main.qml" ||
+        die "Keeping locally modified $target/Main.qml. Back it up and move the theme aside first."
 fi
 
 # Original Sugar Candy uses the Qt 5 greeter and QtGraphicalEffects.
@@ -83,6 +101,9 @@ else
     for item in Main.qml metadata.desktop theme.conf Backgrounds/Mountain.jpg Components/Input.qml; do
         [[ -s $target/$item ]] || die "Incomplete $target. Move it aside and rerun."
     done
+    if ! cmp -s "$target/Main.qml" "$tmp/theme/Main.qml"; then
+        sudo install -m644 "$tmp/theme/Main.qml" "$target/Main.qml"
+    fi
     sudo install -m644 sddm/theme.conf.user "$target/theme.conf.user"
 fi
 sudo install -Dm644 "sddm/$file" "$drop"

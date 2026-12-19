@@ -61,7 +61,7 @@ for path in "$root"/config/*; do
     case ${path##*/} in hypr|kitty|rofi|waybar) ;; *) die "Unexpected Stow target $path" ;; esac
 done
 shopt -u nullglob dotglob
-for f in hypr/{hyprland.lua,hypridle.conf,hyprlock.conf,scripts/weather.py,wallust/wallust-hyprland.conf} \
+for f in hypr/{hyprland.lua,hypridle.conf,hyprlock.conf,scripts/lock.py,scripts/weather.py,wallust/wallust-hyprland.conf} \
          waybar/{config,style.css} rofi/{config.rasi,config-clipboard.rasi,0-shared-fonts.rasi,themes/KooL_style-4.rasi,wallust/colors-rofi.rasi} \
          kitty/{kitty.conf,kitty-themes/00-Default.conf}; do
     [[ -f config/$f ]] || die "Missing config/$f"

@@ -27,7 +27,9 @@ cd ~/repos/dotfiles
 ./install.sh --check
 ```
 
-Review the DP-1 output at 2560×1440, 165.08 Hz with `hyprctl monitors all`. Other outputs use their preferred mode. Review Waybar's temperature sensor paths and the commands at the top of [hyprland.lua](config/hypr/hyprland.lua). The shortcuts use Firefox, Dolphin, Qalculate GTK, Psysonic and wlogout. Install the ones you use or replace their commands. The wallpaper daemon uses awww or swww. Start only one notification daemon. The existing SwayNC settings are left alone.
+Hyprland selects each display's preferred resolution and refresh rate, places displays automatically and requests VRR at 1× scale. Check the active modes with `hyprctl monitors`. A monitor can prefer a lower refresh rate than its maximum. If you want to prioritize refresh rate, see [Hyprland's monitor modes](https://wiki.hypr.land/0.57.0/configuring/core/monitors/modes/).
+
+Review Waybar's temperature sensor paths and the commands at the top of [hyprland.lua](config/hypr/hyprland.lua). The shortcuts use Firefox, Dolphin, Qalculate GTK, Psysonic and wlogout. Install the ones you use or replace their commands. The wallpaper daemon uses awww or swww. Start only one notification daemon. The existing SwayNC settings are left alone.
 
 Save your work and sign out of the graphical session. From a TTY logged in as the same user, run the installer, then sign in again.
 
@@ -44,7 +46,9 @@ cd ~/repos/dotfiles
 
 ## Lock screen and weather
 
-The lock screen keeps the stacked 12-hour clock, date, uptime, user label, translucent password field, weather panel and saved Wallust colors. A systemd **user** timer runs shortly after activation and every 15 minutes, even when Waybar has no weather module. Hyprlock rereads the local cache every 30 seconds. A failed fetch leaves the last good reading in place. Readings over 30 minutes old are marked as cached and readings over six hours old are hidden.
+The lock screen keeps the stacked 12-hour clock, date, uptime, user label, translucent password field, weather panel and saved Wallust colors. Widget positions follow each display. Super + Esc and Hypridle use [lock.py](config/hypr/scripts/lock.py) to size label fonts for each active output at lock time. The background and password field apply to all displays. Re-lock after connecting a new display to size its clock. If detection fails, both launch commands fall back to plain `hyprlock` with the original 1440p font sizes. For a manual lock with adaptive fonts, use `loginctl lock-session` while Hypridle is running.
+
+A systemd **user** timer runs shortly after activation and every 15 minutes, even when Waybar has no weather module. Hyprlock rereads the local cache every 30 seconds. A failed fetch leaves the last good reading in place. Readings over 30 minutes old are marked as cached and readings over six hours old are hidden.
 
 The timer uses [IPinfo](https://ipinfo.io/) to estimate a city from the public IP unless a local location file exists. It sends rounded coordinates to [Open-Meteo](https://open-meteo.com/) for Fahrenheit weather and optional US AQI. Air quality data comes from [CAMS via Open-Meteo](https://open-meteo.com/en/docs/air-quality-api). No API keys are required. For a fixed location or to skip IP lookup, put one line of decimal latitude and longitude separated by a comma in `~/.config/hypr-weather/location` **before** applying. This file and `~/.cache/hyprlock/weather` stay outside the checkout.
 
@@ -59,7 +63,7 @@ To pause background lookups use `systemctl --user disable --now hyprlock-weather
 
 ## Optional SDDM login theme
 
-[Marian Arlt's Sugar Candy](https://framagit.org/MarianArlt/sddm-sugar-candy) is pinned as a Git submodule. Use the Git checkout for this step. The script initializes the submodule on demand and retries the same revision via a [mirror](https://github.com/zvolin/sddm-sugar-candy) if needed. The [theme override](sddm/theme.conf.user) sets 2560×1440 and a 12-hour clock. Upstream supplies the mountain image and original styling.
+[Marian Arlt's Sugar Candy](https://framagit.org/MarianArlt/sddm-sugar-candy) is pinned as a Git submodule. Use the Git checkout for this step. The script initializes the submodule on demand and retries the same revision via a [mirror](https://github.com/zvolin/sddm-sugar-candy) if needed. The [theme override](sddm/theme.conf.user) selects a 12-hour clock. The installer removes the fixed QML dimensions from the exported copy so SDDM can size the greeter on each display. Upstream supplies the mountain image and original styling.
 
 ```bash
 ./install.sh --sddm
@@ -75,6 +79,8 @@ sudo rm -- /etc/sddm.conf.d/90-dotfiles-sugar-candy.conf
 ```
 
 ## Edit and test
+
+If upgrading from the fixed-resolution version, run `git pull --ff-only` from this checkout. Sign out and back in to refresh both Hyprland and Hypridle. If you installed Sugar Candy, rerun `./install.sh --sddm` to update its system copy. The installer stops if it detects local edits to the installed `Main.qml`.
 
 Edit the live files as usual. Review `git status --short` and `git diff --cached` before publishing. Select files explicitly. Keep local credentials, clipboard data and personal images out of Git. Run `hyprctl reload` after Hyprland edits. Rerun `--sddm` after changing the system theme override.
 

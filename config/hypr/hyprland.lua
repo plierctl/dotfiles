@@ -5,8 +5,8 @@ local files = "dolphin"
 local launcher = "rofi -show drun -modes drun,filebrowser,run,window"
 local music = "psysonic"
 
-hl.monitor({ output = "DP-1", mode = "2560x1440@165.08", position = "0x0", scale = 1, vrr = 1 })
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- Follow the display's preferred mode on any connector.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, vrr = 1 })
 
 hl.env("HYPRCURSOR_THEME", "rose-pine-hyprcursor")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -140,7 +140,7 @@ bind("SUPER + U", dsp.workspace.toggle_special("scratch"))
 bind("SUPER + SHIFT + U", win.move({ workspace = "special:scratch", follow = true }))
 
 -- Session
-bind("SUPER + Escape", run("pidof hyprlock || hyprlock"))
+bind("SUPER + Escape", run([[pidof hyprlock || python3 "$HOME/.config/hypr/scripts/lock.py" || hyprlock]]))
 bind("CTRL + ALT + Delete", run("wlogout"))
 bind("XF86Sleep", run("systemctl suspend"), { locked = true })
 

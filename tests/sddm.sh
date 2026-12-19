@@ -29,7 +29,13 @@ chmod +x "$tmp/bin/"*
 cd "$tmp/remote"
 git init -qb main
 mkdir -p Components Backgrounds
-for file in Main.qml Components/Input.qml Backgrounds/Mountain.jpg theme.conf metadata.desktop; do echo demo > "$file"; done
+for file in Components/Input.qml Backgrounds/Mountain.jpg theme.conf metadata.desktop; do echo demo > "$file"; done
+cat > Main.qml <<'EOF'
+Pane {
+    height: config.ScreenHeight || Screen.height
+    width: config.ScreenWidth || Screen.ScreenWidth
+}
+EOF
 git add .
 git commit -qm 'Theme fixture'
 pin=$(git rev-parse HEAD)
@@ -52,11 +58,22 @@ grep -q 'qt5-quickcontrols2' "$HOME/operations"
 target="$tmp/root/usr/share/sddm/themes/sugar-candy-dotfiles"
 drop="$tmp/root/etc/sddm.conf.d/90-dotfiles-sugar-candy.conf"
 test -f "$target/Main.qml"
+if grep -Eq 'ScreenWidth|ScreenHeight' "$target/Main.qml" "$target/theme.conf.user"; then exit 6; fi
+grep -q 'Screen.ScreenWidth' vendor/sugar-candy/Main.qml
 test ! -e "$target/.git"
 cmp sddm/theme.conf.user "$target/theme.conf.user"
 cmp sddm/90-dotfiles-sugar-candy.conf "$drop"
 [[ $(cat "$target/.dotfiles-revision") == "$pin" ]]
+# Simulate a checkout previously installed with the unmodified upstream QML.
+cp vendor/sugar-candy/Main.qml "$target/Main.qml"
+echo 'ScreenWidth="2560"' >> "$target/theme.conf.user"
 ./install.sh --sddm >/dev/null
+if grep -Eq 'ScreenWidth|ScreenHeight' "$target/Main.qml" "$target/theme.conf.user"; then exit 7; fi
+./install.sh --sddm >/dev/null
+echo '// local edit' >> "$target/Main.qml"
+if ./install.sh --sddm >"$tmp/log" 2>&1; then exit 8; fi
+grep -q 'Keeping locally modified' "$tmp/log"
+grep -q 'local edit' "$target/Main.qml"
 echo 'conflict' > "$drop"
 if ./install.sh --sddm >"$tmp/log" 2>&1; then exit 4; fi
 grep -q 'Keeping existing' "$tmp/log"
