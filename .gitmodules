@@ -1,0 +1,3 @@
+[submodule "sugar-candy"]
+    path = vendor/sugar-candy
+    url = https://framagit.org/MarianArlt/sddm-sugar-candy.git

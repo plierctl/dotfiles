@@ -1,0 +1,10 @@
+[Unit]
+Description=Update Hyprlock weather at login and every 15 minutes
+
+[Timer]
+OnActiveSec=1s
+OnUnitActiveSec=15min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

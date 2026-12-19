@@ -1,0 +1,228 @@
+{
+  "layer": "top",
+  "position": "top",
+  "modules-left": [
+    "hyprland/submap",
+    "hyprland/workspaces",
+    "custom/arrow10",
+    "hyprland/window"
+  ],
+  "modules-right": [
+    "custom/arrow9",
+    "pulseaudio",
+    "custom/arrow8",
+    "network",
+    "custom/arrow7",
+    "memory",
+    "custom/arrow6",
+    "cpu",
+    "custom/arrow5",
+    "temperature",
+    "custom/arrow2",
+    "tray",
+    "clock#date",
+    "custom/arrow1",
+    "clock#time"
+  ],
+  "hyprland/submap": {
+    "format": "{}",
+    "tooltip": false
+  },
+  "hyprland/workspaces": {
+    "disable-scroll-wraparound": true,
+    "smooth-scrolling-threshold": 4,
+    "enable-bar-scroll": true,
+    "format": "{name}",
+    "active-only": false,
+    "all-outputs": true,
+    "show-special": false,
+    "on-click": "activate",
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+    "persistent-workspaces": {
+      "*": 5
+    },
+    "format-icons": {
+      "active": "",
+      "default": ""
+    }
+  },
+  "custom/arrow10": {
+    "format": "",
+    "tooltip": false
+  },
+  "hyprland/window": {
+    "format": "{}",
+    "max-length": 30,
+    "tooltip": false,
+    "separate-outputs": true,
+    "offscreen-css": true,
+    "offscreen-css-text": "(inactive)",
+    "rewrite": {
+      "(.*) — Mozilla Firefox": " $1",
+      "(.*) - fish": "> [$1]",
+      "(.*) - zsh": "> [$1]"
+    }
+  },
+  "custom/arrow9": {
+    "format": "",
+    "tooltip": false
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-bluetooth": "{icon} {volume}%",
+    "format-muted": "",
+    "format-icons": {
+      "headphone": "",
+      "hands-free": "",
+      "headset": "",
+      "phone": "",
+      "portable": "",
+      "car": "",
+      "default": [
+        "",
+        ""
+      ]
+    },
+    "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "tooltip": false,
+    "on-click-right": "pavucontrol -t 3",
+    "on-scroll-up": "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+",
+    "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+    "tooltip-format": "{icon} {desc} | {volume}%",
+    "smooth-scrolling-threshold": 1
+  },
+  "custom/arrow8": {
+    "format": "",
+    "tooltip": false
+  },
+  "network": {
+    "interval": 5,
+    "format-wifi": " {essid} ({signalStrength}%)",
+    "format-ethernet": " {ipaddr}/{cidr}",
+    "format-disconnected": "No connection",
+    "format-alt": " {ifname}",
+    "tooltip": false,
+    "format": "{ifname}",
+    "tooltip-format": "{ipaddr}  {bandwidthUpBits}  {bandwidthDownBits}",
+    "format-linked": "󰈁 {ifname} (No IP)",
+    "tooltip-format-wifi": "{essid} {icon} {signalStrength}%",
+    "tooltip-format-ethernet": "{ifname} 󰌘",
+    "tooltip-format-disconnected": "󰌙 Disconnected",
+    "max-length": 30,
+    "format-icons": [
+      "󰤯",
+      "󰤟",
+      "󰤢",
+      "󰤥",
+      "󰤨"
+    ],
+    "on-click-right": "kitty -e nmtui"
+  },
+  "custom/arrow7": {
+    "format": "",
+    "tooltip": false
+  },
+  "memory": {
+    "interval": 5,
+    "format": " {used:0.1f}G/{total:0.1f}G",
+    "states": {
+      "warning": 70,
+      "critical": 90
+    },
+    "tooltip": false,
+    "format-alt": "{percentage}% 󰾆",
+    "format-alt-click": "click",
+    "tooltip-format": "{used:0.1f}GB/{total:0.1f}G",
+    "on-click-right": "kitty -e btop"
+  },
+  "custom/arrow6": {
+    "format": "",
+    "tooltip": false
+  },
+  "cpu": {
+    "interval": 5,
+    "tooltip": false,
+    "format": " {usage}%",
+    "format-alt": " {load}",
+    "states": {
+      "warning": 70,
+      "critical": 90
+    },
+    "min-length": 5,
+    "format-alt-click": "click",
+    "format-icons": [
+      "▁",
+      "▂",
+      "▃",
+      "▄",
+      "▅",
+      "▆",
+      "▇",
+      "█"
+    ],
+    "on-click-right": "if command -v gnome-system-monitor >/dev/null; then exec gnome-system-monitor; else exec kitty -e btop; fi"
+  },
+  "custom/arrow5": {
+    "format": "",
+    "tooltip": false
+  },
+  "temperature": {
+    "critical-threshold": 90,
+    "interval": 5,
+    "format": "{icon} {temperatureC}°",
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "tooltip": false,
+    "hwmon-path": [
+      "/sys/class/hwmon/hwmon1/temp1_input",
+      "/sys/class/thermal/thermal_zone0/temp"
+    ],
+    "format-critical": "{temperatureC}°C {icon}",
+    "on-click-right": "kitty -e nvtop"
+  },
+  "custom/arrow2": {
+    "format": "",
+    "tooltip": false
+  },
+  "tray": {
+    "icon-size": 18,
+    "spacing": 4
+  },
+  "clock#date": {
+    "format": "{:%b %e %Y}",
+    "tooltip-format": "<tt><small>{calendar}</small></tt>",
+    "calendar": {
+      "mode": "year",
+      "mode-mon-col": 3,
+      "weeks-pos": "right",
+      "on-scroll": 1,
+      "format": {
+        "months": "<span color='#ffead3'><b>{}</b></span>",
+        "days": "<span color='#ecc6d9'><b>{}</b></span>",
+        "weeks": "<span color='#99ffdd'><b>W{}</b></span>",
+        "weekdays": "<span color='#ffcc66'><b>{}</b></span>",
+        "today": "<span color='#ff6699'><b><u>{}</u></b></span>"
+      }
+    },
+    "actions": {
+      "on-click-right": "mode",
+      "on-scroll-up": "shift_up",
+      "on-scroll-down": "shift_down"
+    }
+  },
+  "custom/arrow1": {
+    "format": "",
+    "tooltip": false
+  },
+  "clock#time": {
+    "interval": 10,
+    "format": "{:%I:%M %p}",
+    "tooltip": false
+  }
+}

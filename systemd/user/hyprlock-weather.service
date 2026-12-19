@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh weather for Hyprlock
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 "%h/.config/hypr/scripts/weather.py" --refresh
+TimeoutStartSec=30s
+UMask=0077
+NoNewPrivileges=yes
