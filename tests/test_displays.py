@@ -46,7 +46,8 @@ class Displays(unittest.TestCase):
 
     def test_lock_commands_and_fallback(self):
         cmd = (HYPR / "hypridle.conf").read_text().split("lock_cmd = ", 1)[1].splitlines()[0]
-        self.assertIn(cmd, (HYPR / "hyprland.lua").read_text())
+        # The keybind locks through hypridle, so lock_cmd is the only lock command.
+        self.assertIn('run("loginctl lock-session")', (HYPR / "hyprland.lua").read_text())
         with TemporaryDirectory() as tmp:
             home = Path(tmp)
             (home / ".config").mkdir()
