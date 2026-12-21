@@ -8,6 +8,8 @@
 #   ./install.sh shell      Install Oh My Zsh, link ~/.zshrc and make zsh your login shell
 #   ./install.sh unlink     Remove the links and stop the weather timer
 #   ./install.sh sddm       Optional login screen theme (see sddm/install.sh)
+#   ./install.sh wallpaper <image>
+#                           Use one image for the desktop, lock screen and login screen
 #
 # Linking moves anything already at ~/.config/<app> or ~/.zshrc to <name>.bak-<date>,
 # so nothing is deleted. To go back: ./install.sh unlink, then rename the .bak files.
@@ -53,13 +55,17 @@ optional_packages=(
     grim slurp swappy jq                      # screenshots (jq finds the active window)
     pavucontrol network-manager-applet        # audio and network settings
     btop nvtop                                # system monitors
+    imagemagick                               # ./install.sh wallpaper with non-JPEG images
 )
 
 # Optional AUR packages. Installed with paru or yay if one is present.
 optional_aur_packages=(wlogout psysonic rose-pine-hyprcursor)
 
-# Lock screen wallpaper. Kept outside the repo because it is a personal image.
+# The wallpaper. Kept outside the repo because it is a personal image. The desktop
+# and lock screen read it here; the SDDM theme gets a copy, because the login
+# screen cannot read your home folder.
 lock_wallpaper=$HOME/.local/share/hyprlock/wallpaper.jpg
+sddm_theme_dir=/usr/share/sddm/themes/sugar-candy-dotfiles
 old_wallpaper=$HOME/.config/hypr/wallpaper_effects/.wallpaper_current
 
 # --- Helpers ------------------------------------------------------------------
@@ -175,6 +181,42 @@ install_shell() {
     fi
 }
 
+set_wallpaper() {
+    local image=${1:-}
+    [[ -f $image ]] || die "Usage: ./install.sh wallpaper <image>"
+
+    # Hyprlock and SDDM read the file as a JPEG, so convert anything else.
+    mkdir -p "$(dirname "$lock_wallpaper")"
+    if [[ $(file --brief --mime-type "$image") == image/jpeg ]]; then
+        install -m600 "$image" "$lock_wallpaper"
+    else
+        command -v magick >/dev/null || die "Only JPEGs work without ImageMagick. Install it: sudo pacman -S imagemagick"
+        magick "$image" -quality 92 "$lock_wallpaper"
+        chmod 600 "$lock_wallpaper"
+    fi
+    say "Lock screen wallpaper set"
+
+    # The desktop. awww remembers it after a restart.
+    local setter
+    for setter in awww swww; do
+        if command -v "$setter" >/dev/null && "$setter" query >/dev/null 2>&1; then
+            "$setter" img "$lock_wallpaper"
+            say "Desktop wallpaper set"
+            break
+        fi
+    done
+
+    # The login screen, if its theme is installed.
+    if [[ -d $sddm_theme_dir ]]; then
+        say "Copying it to the login screen (uses sudo)"
+        sudo install -Dm644 "$lock_wallpaper" "$sddm_theme_dir/Backgrounds/dotfiles.jpg"
+        sudo sed -i '/^Background=/d; /^\[General\]/a Background="Backgrounds/dotfiles.jpg"' \
+            "$sddm_theme_dir/theme.conf.user"
+    else
+        say "Login screen theme not installed. ./install.sh sddm will use this wallpaper."
+    fi
+}
+
 unlink_configs() {
     # Stop the weather timer and remove its unit links.
     local unit_dir=$HOME/.config/systemd/user unit
@@ -212,5 +254,6 @@ case ${1:-all} in
     shell)    install_shell ;;
     unlink)   unlink_configs ;;
     sddm)     exec bash "$repo/sddm/install.sh" ;;
-    *)        sed -n '3,13p' "$0"; exit 1 ;;   # print the usage block at the top
+    wallpaper) set_wallpaper "${2:-}" ;;
+    *)        sed -n '3,15p' "$0"; exit 1 ;;   # print the usage block at the top
 esac

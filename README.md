@@ -32,13 +32,14 @@ Then sign out and back in.
 | `./install.sh link` | Links the configs into `~/.config` and starts the weather timer |
 | `./install.sh shell` | Installs Oh My Zsh, links `~/.zshrc` and makes zsh your login shell (asks for your password) |
 | `./install.sh unlink` | Removes the links and stops the timer. Oh My Zsh and your login shell stay as they are |
-| `./install.sh sddm` | Installs the optional login screen theme |
+| `./install.sh sddm` | Installs the optional login screen theme, using your wallpaper as its background |
+| `./install.sh wallpaper <image>` | Sets the wallpaper for the desktop, lock screen and login screen |
 
 Any existing config folders and `~/.zshrc` are renamed to `<name>.bak-<date>`, never deleted. To change what gets installed, edit the package lists at the top of `install.sh`.
 
 ## Lock screen
 
-- **Wallpaper:** put an image at `~/.local/share/hyprlock/wallpaper.jpg`. Without one, the lock screen uses a dark background.
+- **Wallpaper:** `./install.sh wallpaper ~/Pictures/some-image.png` sets one image for the desktop, the lock screen and, if installed, the login screen. Images that are not JPEGs need ImageMagick. Without a wallpaper, the lock screen uses a dark background.
 - **Weather:** refreshes every 15 minutes from [Open-Meteo](https://open-meteo.com/), with no API key. It guesses your location from your IP address. To set it yourself, put `latitude,longitude` in `~/.config/hypr-weather/location`.
 - **Idle:** a warning at 5 idle minutes, then the screen locks and the displays turn off at 6 minutes. The PC suspends at 15 minutes.
 

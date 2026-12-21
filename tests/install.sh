@@ -57,6 +57,15 @@ grep -qx -- "-s $(command -v zsh)" "$HOME/chsh.log"
 zsh_backups=("$HOME"/.zshrc.bak-*)
 [[ ${#zsh_backups[@]} == 1 ]]
 
+# wallpaper: a JPEG is copied for the lock screen and handed to awww.
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$*" >> "$HOME/awww.log"\n' > "$HOME/bin/awww"
+chmod +x "$HOME/bin/awww"
+printf '\377\330\377\340 not a real photo' > "$tmp/wall.jpg"
+"$repo/install.sh" wallpaper "$tmp/wall.jpg" > /dev/null
+cmp -s "$tmp/wall.jpg" "$HOME/.local/share/hyprlock/wallpaper.jpg"
+grep -qx -- "img $HOME/.local/share/hyprlock/wallpaper.jpg" "$HOME/awww.log"
+
 # unlink: links gone, backups untouched.
 "$repo/install.sh" unlink > /dev/null
 for app in hypr kitty rofi waybar wlogout; do [[ ! -e $cfg/$app ]]; done
