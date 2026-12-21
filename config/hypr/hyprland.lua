@@ -40,8 +40,7 @@ hl.config({
     },
 
     dwindle = {
-        preserve_split       = true,
-        special_scale_factor = 0.8,
+        preserve_split = true,
     },
 
     master = {
@@ -106,6 +105,43 @@ hl.curve("quick", { type = "bezier", points = { { 0.05, 0.7 }, { 0.1, 1 } } })
 hl.animation({ leaf = "windows",    enabled = true, speed = 3,   bezier = "quick", style = "popin 60%" })
 hl.animation({ leaf = "fade",       enabled = true, speed = 2.5, bezier = "quick" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "quick", style = "slide" })
+
+---------------------------------------------------------------------------
+-- Workspace rules
+---------------------------------------------------------------------------
+-- Special workspaces (music, scratch) use the middle 80% of the screen.
+-- Replaces special_scale_factor, deprecated in 0.57. The gaps are pixels,
+-- sized for 2560x1440: 10% of the width at each side, 10% of the height
+-- at the top and bottom.
+hl.workspace_rule({
+    workspace = "s[true]",
+    gaps_out  = { top = 144, right = 256, bottom = 144, left = 256 },
+})
+
+---------------------------------------------------------------------------
+-- Window rules (both from Hyprland's stock config)
+---------------------------------------------------------------------------
+-- Apps such as kitty ask to start maximized, which covers the other tiled
+-- windows. Ignore those requests. Super + F still maximizes on demand.
+hl.window_rule({
+    name  = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+
+-- Untitled XWayland popups steal focus while dragging.
+hl.window_rule({
+    name  = "fix-xwayland-drags",
+    match = {
+        class      = "^$",
+        title      = "^$",
+        xwayland   = true,
+        float      = true,
+        fullscreen = false,
+        pin        = false,
+    },
+    no_focus = true,
+})
 
 ---------------------------------------------------------------------------
 -- Autostart (once per session)
