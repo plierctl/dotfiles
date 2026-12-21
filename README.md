@@ -1,6 +1,6 @@
 # Arch Linux desktop dotfiles
 
-Hyprland, Kitty, Rofi and Waybar, with an optional Sugar Candy login screen. All shortcuts are in the [shortcut sheet](docs/Hyprland-Shortcuts.pdf).
+Hyprland, Kitty, Rofi, Waybar and Zsh (Oh My Zsh), with an optional Sugar Candy login screen. All shortcuts are in the [shortcut sheet](docs/Hyprland-Shortcuts.pdf).
 
 | Keys | Action |
 | --- | --- |
@@ -26,19 +26,20 @@ Then sign out and back in.
 
 | Command | What it does |
 | --- | --- |
-| `./install.sh` | `packages`, then `link` |
+| `./install.sh` | `packages`, `link`, then `shell` |
 | `./install.sh packages` | Installs required packages, then asks about optional apps |
 | `./install.sh link` | Links the configs into `~/.config` and starts the weather timer |
-| `./install.sh unlink` | Removes the links and stops the timer |
+| `./install.sh shell` | Installs Oh My Zsh, links `~/.zshrc` and makes zsh your login shell (asks for your password) |
+| `./install.sh unlink` | Removes the links and stops the timer. Oh My Zsh and your login shell stay as they are |
 | `./install.sh sddm` | Installs the optional login screen theme |
 
-Any existing config folders are renamed to `<name>.bak-<date>`, never deleted. To change what gets installed, edit the package lists at the top of `install.sh`.
+Any existing config folders and `~/.zshrc` are renamed to `<name>.bak-<date>`, never deleted. To change what gets installed, edit the package lists at the top of `install.sh`.
 
 ## Lock screen
 
 - **Wallpaper:** put an image at `~/.local/share/hyprlock/wallpaper.jpg`. Without one, the lock screen uses a dark background.
 - **Weather:** refreshes every 15 minutes from [Open-Meteo](https://open-meteo.com/), with no API key. It guesses your location from your IP address. To set it yourself, put `latitude,longitude` in `~/.config/hypr-weather/location`.
-- **Auto-lock:** the screen locks after 10 idle minutes and the displays turn off 30 seconds later.
+- **Idle:** a warning at 5 idle minutes, then the screen locks and the displays turn off at 6 minutes. The PC suspends at 15 minutes.
 
 ## Login screen (optional)
 

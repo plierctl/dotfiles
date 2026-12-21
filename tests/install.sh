@@ -13,12 +13,20 @@ cfg=$HOME/.config
 
 # A copy of the repo, and an existing desktop setup to be backed up.
 mkdir -p "$repo" "$HOME/bin" "$cfg/kitty" "$cfg/hypr/wallpaper_effects"
-cp -R install.sh config systemd "$repo"
+cp -R install.sh config systemd zsh "$repo"
 echo mine > "$cfg/kitty/kitty.conf"
+echo myzsh > "$HOME/.zshrc"
 echo wallpaper > "$cfg/hypr/wallpaper_effects/.wallpaper_current"
 # shellcheck disable=SC2016  # $* and $HOME expand when the stub runs
 printf '#!/bin/sh\necho "$*" >> "$HOME/systemctl.log"\n' > "$HOME/bin/systemctl"
 chmod +x "$HOME/bin/systemctl"
+# git clone only creates the target folder. chsh logs. getent reports bash as the shell.
+# shellcheck disable=SC2016
+printf '#!/bin/sh\nfor last; do :; done\nmkdir -p "$last"\necho "$*" >> "$HOME/git.log"\n' > "$HOME/bin/git"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$*" >> "$HOME/chsh.log"\n' > "$HOME/bin/chsh"
+printf '#!/bin/sh\necho "me:x:1000:1000::/home/me:/bin/bash"\n' > "$HOME/bin/getent"
+chmod +x "$HOME/bin/git" "$HOME/bin/chsh" "$HOME/bin/getent"
 
 # link: old configs backed up, new ones linked, wallpaper kept, timer enabled.
 "$repo/install.sh" link > /dev/null
@@ -35,10 +43,25 @@ grep -qx -- '--user enable --now hyprlock-weather.timer' "$HOME/systemctl.log"
 backups=("$cfg"/*.bak-*)
 [[ ${#backups[@]} == 2 ]]
 
+# shell: Oh My Zsh and its custom plugins cloned, old ~/.zshrc kept, zsh set as login shell.
+"$repo/install.sh" shell > /dev/null
+[[ -d $HOME/.oh-my-zsh/custom/plugins/zsh-ssh ]]
+[[ $(grep -c clone "$HOME/git.log") == 2 ]]
+[[ -L $HOME/.zshrc && $HOME/.zshrc -ef $repo/zsh/.zshrc ]]
+[[ $(cat "$HOME"/.zshrc.bak-*) == myzsh ]]
+grep -qx -- "-s $(command -v zsh)" "$HOME/chsh.log"
+
+# shell again: nothing cloned or backed up twice.
+"$repo/install.sh" shell > /dev/null
+[[ $(grep -c clone "$HOME/git.log") == 2 ]]
+zsh_backups=("$HOME"/.zshrc.bak-*)
+[[ ${#zsh_backups[@]} == 1 ]]
+
 # unlink: links gone, backups untouched.
 "$repo/install.sh" unlink > /dev/null
 for app in hypr kitty rofi waybar; do [[ ! -e $cfg/$app ]]; done
 [[ ! -e $cfg/systemd/user/hyprlock-weather.timer ]]
+[[ ! -e $HOME/.zshrc && -d $HOME/.oh-my-zsh ]]
 [[ $(cat "$cfg"/kitty.bak-*/kitty.conf) == mine ]]
 
-echo 'link, relink and unlink verified.'
+echo 'link, relink, shell and unlink verified.'

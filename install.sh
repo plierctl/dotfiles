@@ -2,14 +2,15 @@
 #
 # Dotfiles installer for an Arch Linux Hyprland desktop.
 #
-#   ./install.sh            Install packages, then link the configs
+#   ./install.sh            Run packages, link and shell
 #   ./install.sh packages   Install packages only (uses sudo)
 #   ./install.sh link       Link configs into ~/.config and start the weather timer
+#   ./install.sh shell      Install Oh My Zsh, link ~/.zshrc and make zsh your login shell
 #   ./install.sh unlink     Remove the links and stop the weather timer
 #   ./install.sh sddm       Optional login screen theme (see sddm/install.sh)
 #
-# Linking moves anything already at ~/.config/<app> to ~/.config/<app>.bak-<date>,
-# so nothing is deleted. To go back: ./install.sh unlink, then rename the .bak folder.
+# Linking moves anything already at ~/.config/<app> or ~/.zshrc to <name>.bak-<date>,
+# so nothing is deleted. To go back: ./install.sh unlink, then rename the .bak files.
 
 set -euo pipefail
 
@@ -24,6 +25,14 @@ apps=(hypr kitty rofi waybar)
 # Systemd user units in systemd/user/ that refresh the lock screen weather.
 units=(hyprlock-weather.service hyprlock-weather.timer)
 
+# Oh My Zsh and the custom plugins zsh/.zshrc uses. They are cloned, not vendored,
+# so Oh My Zsh can keep updating itself.
+omz_dir=$HOME/.oh-my-zsh
+omz_url=https://github.com/ohmyzsh/ohmyzsh.git
+omz_custom_plugins=(
+    https://github.com/sunlei/zsh-ssh.git
+)
+
 # Required: the desktop does not work without these (official Arch repos).
 required_packages=(
     # Used by this script and the weather timer
@@ -34,6 +43,8 @@ required_packages=(
     # Fonts used by the themes
     ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fantasque-nerd
     ttf-victor-mono-nerd otf-font-awesome noto-fonts-emoji
+    # The shell: zsh, plus the fuzzy finder, ls icons and greeting zsh/.zshrc uses
+    zsh fzf lsd fastfetch
 )
 
 # Optional: apps opened by shortcuts and Waybar clicks. You are asked first.
@@ -58,6 +69,17 @@ die() { printf 'Error: %s\n' "$*" >&2; exit 1; }
 
 # True if $1 is a symlink that points into this repo (i.e. we created it).
 is_our_link() { [[ -L $1 && $(readlink -f "$1") == "$repo"/* ]]; }
+
+# Rename whatever is at $1 to $1.bak-<date>, unless it is already our link.
+stamp=$(date +%Y%m%d-%H%M%S)
+move_aside() {
+    if is_our_link "$1"; then
+        say "Already linked: $1"
+    elif [[ -e $1 || -L $1 ]]; then
+        say "Backing up $1 -> $1.bak-$stamp"
+        mv "$1" "$1.bak-$stamp"
+    fi
+}
 
 # --- Steps --------------------------------------------------------------------
 
@@ -96,16 +118,9 @@ link_configs() {
     fi
 
     # Move existing configs out of the way so Stow can link the whole folder.
-    local app target stamp
-    stamp=$(date +%Y%m%d-%H%M%S)
+    local app
     for app in "${apps[@]}"; do
-        target=$HOME/.config/$app
-        if is_our_link "$target"; then
-            say "Already linked: $target"
-        elif [[ -e $target || -L $target ]]; then
-            say "Backing up $target -> $target.bak-$stamp"
-            mv "$target" "$target.bak-$stamp"
-        fi
+        move_aside "$HOME/.config/$app"
     done
 
     # Stow creates ~/.config/<app> -> <repo>/config/<app> for each folder.
@@ -125,6 +140,41 @@ link_configs() {
     say "Done. Sign out and back in to load the new desktop."
 }
 
+install_shell() {
+    command -v git >/dev/null || die "git is not installed. Run: ./install.sh packages"
+    local zsh_path
+    zsh_path=$(command -v zsh) || die "zsh is not installed. Run: ./install.sh packages"
+
+    # Oh My Zsh's own installer would replace ~/.zshrc and change the shell
+    # itself, so clone it directly instead.
+    if [[ -d $omz_dir ]]; then
+        say "Oh My Zsh already installed: $omz_dir"
+    else
+        say "Installing Oh My Zsh"
+        git clone --depth 1 "$omz_url" "$omz_dir"
+    fi
+
+    local url name
+    for url in "${omz_custom_plugins[@]}"; do
+        name=$(basename "$url" .git)
+        if [[ ! -d $omz_dir/custom/plugins/$name ]]; then
+            say "Installing the $name plugin"
+            git clone --depth 1 "$url" "$omz_dir/custom/plugins/$name"
+        fi
+    done
+
+    move_aside "$HOME/.zshrc"
+    is_our_link "$HOME/.zshrc" || ln -s "$repo/zsh/.zshrc" "$HOME/.zshrc"
+
+    # chsh asks for your password. The new shell applies from your next login.
+    if [[ $(getent passwd "$USER" | cut -d: -f7) == "$zsh_path" ]]; then
+        say "zsh is already your login shell"
+    else
+        say "Making zsh your login shell"
+        chsh -s "$zsh_path"
+    fi
+}
+
 unlink_configs() {
     # Stop the weather timer and remove its unit links.
     local unit_dir=$HOME/.config/systemd/user unit
@@ -137,12 +187,18 @@ unlink_configs() {
     say "Removing config links"
     stow --dir="$repo" --target="$HOME/.config" --delete config
 
+    # Oh My Zsh and the login shell stay. To switch back: chsh -s /bin/bash
+    if is_our_link "$HOME/.zshrc"; then rm "$HOME/.zshrc"; fi
+
     # Point the user at any backups they may want back.
-    local backups=("$HOME"/.config/*.bak-*)
-    if [[ -e ${backups[0]} ]]; then
-        say "Backups you can rename back into place:"
-        printf '    %s\n' "${backups[@]}"
-    fi
+    local backups=("$HOME"/.config/*.bak-* "$HOME"/.zshrc.bak-*)
+    local backup listed=
+    for backup in "${backups[@]}"; do
+        [[ -e $backup ]] || continue   # an unmatched pattern stays literal
+        [[ $listed ]] || say "Backups you can rename back into place:"
+        listed=1
+        printf '    %s\n' "$backup"
+    done
 }
 
 # --- Main ---------------------------------------------------------------------
@@ -150,10 +206,11 @@ unlink_configs() {
 [[ $EUID != 0 ]] || die "Run as your normal user, not root. The script uses sudo when needed."
 
 case ${1:-all} in
-    all)      install_packages; link_configs ;;
+    all)      install_packages; link_configs; install_shell ;;
     packages) install_packages ;;
     link)     link_configs ;;
+    shell)    install_shell ;;
     unlink)   unlink_configs ;;
     sddm)     exec bash "$repo/sddm/install.sh" ;;
-    *)        sed -n '3,12p' "$0"; exit 1 ;;   # print the usage block at the top
+    *)        sed -n '3,13p' "$0"; exit 1 ;;   # print the usage block at the top
 esac
