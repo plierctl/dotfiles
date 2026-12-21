@@ -20,7 +20,7 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 # Folders in config/ that get linked to ~/.config/<name>.
-apps=(hypr kitty rofi waybar)
+apps=(hypr kitty rofi waybar wlogout)
 
 # Systemd user units in systemd/user/ that refresh the lock screen weather.
 units=(hyprlock-weather.service hyprlock-weather.timer)
@@ -39,7 +39,7 @@ required_packages=(
     git stow python
     # The desktop itself and what it starts at login
     hyprland hyprlock hypridle hyprpolkitagent
-    kitty rofi waybar swaync swww wl-clipboard cliphist wireplumber libnotify
+    kitty rofi waybar swaync swww wl-clipboard cliphist wireplumber libnotify wlogout
     # Fonts used by the themes
     ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fantasque-nerd
     ttf-victor-mono-nerd otf-font-awesome noto-fonts-emoji

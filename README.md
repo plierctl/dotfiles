@@ -1,6 +1,6 @@
 # Arch Linux desktop dotfiles
 
-Hyprland, Kitty, Rofi, Waybar and Zsh (Oh My Zsh), with an optional Sugar Candy login screen. All shortcuts are in the [shortcut sheet](docs/Hyprland-Shortcuts.pdf).
+Hyprland, Kitty, Rofi, Waybar, wlogout and Zsh (Oh My Zsh), with an optional Sugar Candy login screen. All shortcuts are in the [shortcut sheet](docs/Hyprland-Shortcuts.pdf).
 
 | Keys | Action |
 | --- | --- |
@@ -11,6 +11,7 @@ Hyprland, Kitty, Rofi, Waybar and Zsh (Oh My Zsh), with an optional Sugar Candy 
 | Super + U | Scratchpad |
 | Super + C | Calculator |
 | Super + Esc | Lock screen |
+| Ctrl + Alt + Delete | Power menu (wlogout) |
 
 ## Install
 
@@ -56,4 +57,4 @@ sudo rm /etc/sddm.conf.d/90-dotfiles-sugar-candy.conf
 
 ## Credits
 
-Themes adapted from [JaKooLit Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots), [SherLock707](https://github.com/SherLock707) and [adi1090x's Rofi themes](https://github.com/adi1090x/rofi). Login theme: [Sugar Candy](https://framagit.org/MarianArlt/sddm-sugar-candy) by Marian Arlt. Licensed GPLv3, see [COPYING](COPYING).
+Themes adapted from [JaKooLit Hyprland-Dots](https://github.com/JaKooLit/Hyprland-Dots), [SherLock707](https://github.com/SherLock707) and [adi1090x's Rofi themes](https://github.com/adi1090x/rofi). Power menu theme from [RealShuzzy/build-wlogout](https://github.com/RealShuzzy/build-wlogout) (MIT). Login theme: [Sugar Candy](https://framagit.org/MarianArlt/sddm-sugar-candy) by Marian Arlt. Licensed GPLv3, see [COPYING](COPYING).

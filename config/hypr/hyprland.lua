@@ -229,7 +229,7 @@ bind("SUPER + SHIFT + U", win.move({ workspace = "special:scratch", follow = tru
 -- Session -----------------------------------------------------------------
 -- Locking goes through hypridle, so its lock_cmd is the only lock command.
 bind("SUPER + Escape",     run("loginctl lock-session"))
-bind("CTRL + ALT + Delete", run("wlogout"))
+bind("CTRL + ALT + Delete", run("wlogout --buttons-per-row 5"))
 bind("XF86Sleep",          run("systemctl suspend"), { locked = true })
 
 -- Screenshots -------------------------------------------------------------

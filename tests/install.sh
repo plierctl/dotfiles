@@ -30,7 +30,7 @@ chmod +x "$HOME/bin/git" "$HOME/bin/chsh" "$HOME/bin/getent"
 
 # link: old configs backed up, new ones linked, wallpaper kept, timer enabled.
 "$repo/install.sh" link > /dev/null
-for app in hypr kitty rofi waybar; do
+for app in hypr kitty rofi waybar wlogout; do
     [[ -L $cfg/$app && $cfg/$app -ef $repo/config/$app ]]
 done
 [[ $(cat "$cfg"/kitty.bak-*/kitty.conf) == mine ]]
@@ -59,7 +59,7 @@ zsh_backups=("$HOME"/.zshrc.bak-*)
 
 # unlink: links gone, backups untouched.
 "$repo/install.sh" unlink > /dev/null
-for app in hypr kitty rofi waybar; do [[ ! -e $cfg/$app ]]; done
+for app in hypr kitty rofi waybar wlogout; do [[ ! -e $cfg/$app ]]; done
 [[ ! -e $cfg/systemd/user/hyprlock-weather.timer ]]
 [[ ! -e $HOME/.zshrc && -d $HOME/.oh-my-zsh ]]
 [[ $(cat "$cfg"/kitty.bak-*/kitty.conf) == mine ]]
