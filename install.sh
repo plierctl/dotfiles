@@ -39,7 +39,7 @@ required_packages=(
     git stow python
     # The desktop itself and what it starts at login
     hyprland hyprlock hypridle hyprpolkitagent
-    kitty rofi waybar swaync swww wl-clipboard cliphist wireplumber libnotify wlogout
+    kitty rofi waybar swaync swww wl-clipboard cliphist wireplumber libnotify
     # Fonts used by the themes
     ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fantasque-nerd
     ttf-victor-mono-nerd otf-font-awesome noto-fonts-emoji
