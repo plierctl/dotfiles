@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests install.sh link/unlink in a throwaway home folder.
-# Uses real GNU Stow; systemctl is replaced with a stub that logs its arguments.
+# Uses real GNU Stow; systemctl and gsettings are stubs that log their arguments.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,7 +19,9 @@ echo myzsh > "$HOME/.zshrc"
 echo wallpaper > "$cfg/hypr/wallpaper_effects/.wallpaper_current"
 # shellcheck disable=SC2016  # $* and $HOME expand when the stub runs
 printf '#!/bin/sh\necho "$*" >> "$HOME/systemctl.log"\n' > "$HOME/bin/systemctl"
-chmod +x "$HOME/bin/systemctl"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\necho "$*" >> "$HOME/gsettings.log"\n' > "$HOME/bin/gsettings"
+chmod +x "$HOME/bin/systemctl" "$HOME/bin/gsettings"
 # git clone only creates the target folder. chsh logs. getent reports bash as the shell.
 # shellcheck disable=SC2016
 printf '#!/bin/sh\nfor last; do :; done\nmkdir -p "$last"\necho "$*" >> "$HOME/git.log"\n' > "$HOME/bin/git"
@@ -28,7 +30,7 @@ printf '#!/bin/sh\necho "$*" >> "$HOME/chsh.log"\n' > "$HOME/bin/chsh"
 printf '#!/bin/sh\necho "me:x:1000:1000::/home/me:/bin/bash"\n' > "$HOME/bin/getent"
 chmod +x "$HOME/bin/git" "$HOME/bin/chsh" "$HOME/bin/getent"
 
-# link: old configs backed up, new ones linked, wallpaper kept, timer enabled.
+# link: old configs backed up, new ones linked, wallpaper kept, timer enabled, dark mode set.
 "$repo/install.sh" link > /dev/null
 for app in hypr kitty rofi waybar wlogout; do
     [[ -L $cfg/$app && $cfg/$app -ef $repo/config/$app ]]
@@ -37,6 +39,8 @@ done
 [[ $(cat "$HOME/.local/share/hyprlock/wallpaper.jpg") == wallpaper ]]
 [[ -L $cfg/systemd/user/hyprlock-weather.timer ]]
 grep -qx -- '--user enable --now hyprlock-weather.timer' "$HOME/systemctl.log"
+grep -qx 'set org.gnome.desktop.interface color-scheme prefer-dark' "$HOME/gsettings.log"
+grep -qx 'set org.gnome.desktop.interface gtk-theme adw-gtk3-dark' "$HOME/gsettings.log"
 
 # link again: nothing new backed up.
 "$repo/install.sh" link > /dev/null

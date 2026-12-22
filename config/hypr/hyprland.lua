@@ -4,7 +4,7 @@
 -- Programs
 ---------------------------------------------------------------------------
 local terminal = "kitty"
-local browser  = "firefox"
+local browser  = "librewolf"
 local files    = "dolphin"
 local launcher = "rofi -show drun -modes drun,filebrowser,run,window"
 local music    = "psysonic"
@@ -13,7 +13,7 @@ local music    = "psysonic"
 -- Monitors and environment
 ---------------------------------------------------------------------------
 -- Follow the display's preferred mode on any connector.
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, vrr = 1 })
+hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1, vrr = 1 })
 
 hl.env("HYPRCURSOR_THEME", "rose-pine-hyprcursor")
 hl.env("HYPRCURSOR_SIZE", "24")

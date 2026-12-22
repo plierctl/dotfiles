@@ -4,7 +4,7 @@
 #
 #   ./install.sh            Run packages, link and shell
 #   ./install.sh packages   Install packages only (uses sudo)
-#   ./install.sh link       Link configs into ~/.config and start the weather timer
+#   ./install.sh link       Link configs into ~/.config, start the weather timer, set dark mode
 #   ./install.sh shell      Install Oh My Zsh, link ~/.zshrc and make zsh your login shell
 #   ./install.sh unlink     Remove the links and stop the weather timer
 #   ./install.sh sddm       Optional login screen theme (see sddm/install.sh)
@@ -45,16 +45,19 @@ required_packages=(
     # Fonts used by the themes
     ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-fantasque-nerd
     ttf-victor-mono-nerd otf-font-awesome noto-fonts-emoji
+    # Dark mode: a dark GTK 3 theme, and the portal browsers read the preference from
+    adw-gtk-theme xdg-desktop-portal-gtk
     # The shell: zsh, plus the fuzzy finder, ls icons and greeting zsh/.zshrc uses
     zsh fzf lsd fastfetch
 )
 
 # Optional: apps opened by shortcuts and Waybar clicks. You are asked first.
 optional_packages=(
-    firefox dolphin qalculate-gtk             # browser, files, calculator
+    firefox librewolf dolphin qalculate-gtk             # browser, files, calculator
     grim slurp swappy jq                      # screenshots (jq finds the active window)
     pavucontrol network-manager-applet        # audio and network settings
     btop nvtop                                # system monitors
+    code
     imagemagick                               # ./install.sh wallpaper with non-JPEG images
 )
 
@@ -143,7 +146,23 @@ link_configs() {
     systemctl --user daemon-reload
     systemctl --user enable --now hyprlock-weather.timer
 
+    set_dark_mode
+
     say "Done. Sign out and back in to load the new desktop."
+}
+
+# Ask apps to use dark mode. These are saved in your user settings (dconf), not
+# in ~/.config files, so they cannot be linked. unlink leaves them alone. To undo:
+#   gsettings reset org.gnome.desktop.interface color-scheme
+#   gsettings reset org.gnome.desktop.interface gtk-theme
+set_dark_mode() {
+    local schema=org.gnome.desktop.interface
+    say "Setting dark mode"
+    # color-scheme covers browsers and newer apps, gtk-theme covers GTK 3 apps.
+    if ! { gsettings set "$schema" color-scheme prefer-dark &&
+           gsettings set "$schema" gtk-theme adw-gtk3-dark; }; then
+        say "Could not set dark mode. Run ./install.sh link again from the desktop."
+    fi
 }
 
 install_shell() {

@@ -29,9 +29,9 @@ Then sign out and back in.
 | --- | --- |
 | `./install.sh` | `packages`, `link`, then `shell` |
 | `./install.sh packages` | Installs required packages, then asks about optional apps |
-| `./install.sh link` | Links the configs into `~/.config` and starts the weather timer |
+| `./install.sh link` | Links the configs into `~/.config`, starts the weather timer and sets dark mode |
 | `./install.sh shell` | Installs Oh My Zsh, links `~/.zshrc` and makes zsh your login shell (asks for your password) |
-| `./install.sh unlink` | Removes the links and stops the timer. Oh My Zsh and your login shell stay as they are |
+| `./install.sh unlink` | Removes the links and stops the timer. Oh My Zsh, your login shell and dark mode stay as they are |
 | `./install.sh sddm` | Installs the optional login screen theme, using your wallpaper as its background |
 | `./install.sh wallpaper <image>` | Sets the wallpaper for the desktop, lock screen and login screen |
 
