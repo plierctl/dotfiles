@@ -37,6 +37,35 @@ Then sign out and back in.
 
 Any existing config folders and `~/.zshrc` are renamed to `<name>.bak-<date>`, never deleted. To change what gets installed, edit the package lists at the top of `install.sh`.
 
+## Adding an app
+
+Every folder in `config/` is linked to `~/.config/<folder>` by [GNU Stow](https://www.gnu.org/software/stow/). To add an app (btop in this example):
+
+1. Move its config into the repo:
+
+   ```bash
+   mv ~/.config/btop config/btop
+   ```
+
+2. Link it back into place, from the repo folder. Run either one; both are safe to repeat:
+
+   ```bash
+   ./install.sh link
+   stow --dir="$PWD" --target="$HOME/.config" --restow config   # the same link step, nothing else
+   ```
+
+   On a machine where only some apps are linked so far, `./install.sh link` also replaces the others (their old folders are backed up). Stow alone still tries to link every folder in `config/`, but stops without changing anything if an unlinked one is in the way.
+
+   Check it with `ls -l ~/.config/btop`, which should point into the repo.
+
+3. Update `install.sh` so a fresh machine gets it too:
+   - Add the folder name to `apps=(...)`. On other machines, this moves their existing `~/.config/btop` aside before linking. Without it, Stow either stops with a conflict or mixes its links into the old folder.
+   - Add the package to `required_packages`, `optional_packages` or, if it is only in the AUR, `optional_aur_packages`.
+
+4. Add the folder name to both `for app in ...` lines in `tests/install.sh`.
+
+5. Keep caches, history and secrets out of Git: add them to `.gitignore` before committing. Check with `git status`.
+
 ## Lock screen
 
 - **Wallpaper:** `./install.sh wallpaper ~/Pictures/some-image.png` sets one image for the desktop, the lock screen and, if installed, the login screen. Images that are not JPEGs need ImageMagick. Without a wallpaper, the lock screen uses a dark background.
