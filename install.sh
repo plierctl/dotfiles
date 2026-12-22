@@ -59,6 +59,7 @@ optional_packages=(
     btop nvtop                                # system monitors
     code
     imagemagick                               # ./install.sh wallpaper with non-JPEG images
+    gnome-keyring
 )
 
 # Optional AUR packages. Installed with paru or yay if one is present.
